@@ -1,0 +1,63 @@
+{% extends "index.html" %}
+
+{% block content %}
+<section class="bg-gray-50 py-12">
+    <div class="max-w-7xl mx-auto px-4">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">Корзина</h1>
+
+        {% if cart_items %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full bg-white rounded-lg shadow-md">
+                <thead class="bg-blue-100 text-blue-800">
+                    <tr>
+                        <th class="text-left px-6 py-3 text-sm font-semibold">Товар</th>
+                        <th class="text-center px-6 py-3 text-sm font-semibold">Цена</th>
+                        <th class="text-center px-6 py-3 text-sm font-semibold">Кол-во</th>
+                        <th class="text-center px-6 py-3 text-sm font-semibold">Сумма</th>
+                        <th class="text-center px-6 py-3 text-sm font-semibold">Удалить</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for item in cart_items %}
+                    <tr>
+                        <td class="flex items-center px-6 py-4">
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                                class="w-16 h-16 object-cover rounded mr-4" />
+                            <span class="font-medium text-gray-800">{{ item.product.name }}</span>
+                        </td>
+
+                        <td class="text-center px-6 py-4 text-gray-700">{{ item.product.price }} ₽</td>
+                        <td class="text-center px-6 py-4 text-gray-700">{{ item.quantity }}</td>
+                        <td class="text-center px-6 py-4 text-gray-800 font-semibold">
+                            {{ item.total_price }} ₽
+                        </td>
+                        <td class="text-center font-medium px-6 py-4">
+                            <a class="font-medium border w-[50px] h-[50px] p-1 rounded border-sky-200" href="{% url 'delete_item' item.id %}"><i class="fa-solid fa-trash text-red-600"></i></a>
+                            <a class="font-medium border w-[50px] h-[50px] p-1 rounded border-sky-200" href="{% url 'increase_cart_product_quality' item.id %}"><i class="text-green-700 fa-solid fa-plus"></i></a>
+                            <a class="font-medium border w-[50px] h-[50px] p-1 rounded border-sky-200" href="{% url 'decrease_cart_product_quality' item.id %}"><i class="fa-solid text-sky-800 fa-minus"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Итого и оформление -->
+        <div class="mt-8 flex flex-col md:flex-row justify-between items-center">
+            <div class="text-xl font-bold text-gray-800 mb-4 md:mb-0">
+                Итого: {{ total_price }} so'm
+            </div>
+        </div>
+
+        {% else %}
+        <div class="text-center py-20">
+            <p class="text-gray-600 text-lg">Ваша корзина пуста.</p>
+            <a href="{% url 'phones' %}"
+                class="mt-6 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
+                Перейти в каталог
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

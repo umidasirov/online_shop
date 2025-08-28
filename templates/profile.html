@@ -1,0 +1,210 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<section class="bg-gray-50 py-12">
+    <div class="max-w-7xl mx-auto px-4">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">Профиль пользователя</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Левая панель: Информация о пользователе -->
+            <div class="bg-white rounded-lg shadow p-6 flex flex-col items-center">
+                <div class="w-24 h-24 rounded-full overflow-hidden mb-4">
+                    {% if profile is avatar %}
+                    <img src="https://ui-avatars.com/api/?name={{ user.first_name }}+{{ user.last_name }}&background=3b82f6&color=fff&size=128"
+                         alt="Аватар" class="w-full h-full object-cover"/>
+                    {% else %}
+                    <img src="{{profile.avatar.url}}" alt="Аватар" class="w-full h-full object-cover"/>
+                    {%endif%}
+                </div>
+                <h2 class="text-xl font-semibold text-gray-900">{{ user.first_name }} {{ user.last_name }}</h2>
+                <p class="text-gray-600 mb-2">{{ user.email }}</p>
+                <p class="text-gray-500 text-sm">
+                <h1 class="font-l text-[30px]">{{ user.username }}</h1>
+                </p>
+
+                <a href="#"
+                   class="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Редактировать
+                    профиль</a>
+
+                <form method="post" action="{% url 'logout_user' %}" class="w-full mt-4">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="w-full bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition">Выйти
+                    </button>
+                </form>
+            </div>
+
+            <!-- Правая панель: Данные и заказы -->
+            <div class="md:col-span-2 space-y-8">
+                <!-- Блок адреса -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800">Адрес доставки</h3>
+                    {% if profile.address %}
+                    <p class="text-gray-700">{{ profile.address }}</p>
+                    {% else %}
+                    <p class="text-gray-500 italic">Адрес не указан.</p>
+                    {% endif %}
+                    <form action="{%url 'change_address'%}" method="post">
+                        {% csrf_token %}
+                        <div id="address_form" class="hidden mt-4">
+                            <input type="text" name="address" value="{{ profile.address }}"
+                                   class="w-full border rounded p-2" placeholder="Введите новый адрес" required/>
+                            <button type="submit"
+                                    class="mt-2 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">
+                                Сохранить адрес
+                            </button>
+                        </div>
+                    </form>
+                    <a href="#" id="change_add" onclick="changeHidden()"
+                       class="mt-3 inline-block text-blue-600 hover:underline text-sm">Изменить
+                        адрес</a>
+                    <!-- <div id="map" style="height: 300px; border-radius: 8px;"></div>
+                    <input type="text" id="address" name="address" class="mt-2 w-full border rounded p-2"
+                        placeholder="Выберите точку на карте" readonly /> -->
+
+                </div>
+                <!-- Floating Button -->
+                <!-- {% if profile.business %}  -->
+                <!-- {% endif %} -->
+                <!-- Modal -->
+                <div id="addModal"
+                     class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8 relative">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6">Добавить товар</h2>
+
+                        <form method="POST" enctype="multipart/form-data" class="space-y-4"
+                              action="{% url 'add_product'%}">
+                            {% csrf_token %}
+
+                            <div>
+                                <label class="block text-gray-700 font-medium">Название</label>
+                                <input type="text" name="name" required
+                                       class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 focus:ring focus:ring-blue-200">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium">На складе</label>
+                                <input type="number" name="number" required
+                                       class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 focus:ring focus:ring-blue-200">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium">Цена</label>
+                                <input type="number" name="price" required
+                                       class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 focus:ring focus:ring-blue-200">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-medium">Описание</label>
+                                <textarea name="description" rows="3"
+                                          class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 focus:ring focus:ring-blue-200"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-medium">Изображение</label>
+                                <input type="file" name="image"
+                                       class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1">
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-medium">Бренд</label>
+                                <select name="kategory"
+                                        class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 focus:ring focus:ring-blue-200">
+                                    <option value="apple">Apple</option>
+                                    <option value="samsung">Samsung</option>
+                                    <option value="xiaomi">Xiaomi</option>
+                                </select>
+
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-700 font-medium">Категория</label>
+                                <select name="type"
+                                        class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 focus:ring focus:ring-blue-200">
+                                    <option value="phone">Телефон</option>
+                                    <option value="accessory">Аксессуар</option>
+                                </select>
+
+                            </div>
+
+                            <div class="flex justify-end space-x-3 mt-6">
+                                <button type="button"
+                                        onclick="document.getElementById('addModal').classList.add('hidden')"
+                                        class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Отмена
+                                </button>
+                                <button type="submit"
+                                        class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Добавить
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Блок заказов -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800">Последние заказы</h3>
+                    {% if orders %}
+                    <ul class="space-y-4">
+                        {% for order in orders %}
+                        <li class="border border-gray-200 rounded p-4">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center space-x-4">
+                                    <img src="{{ order.product.image.url }}" alt="Order Image"
+                                         class="w-16 h-16 object-cover rounded mr-4">
+                                    <div>
+                                        <p class="text-sm text-gray-600">Заказ №{{ order.product.id }}</p>
+                                        <p class="text-gray-800 font-semibold">Дата:
+                                            {{order.cart.created_at|date:"d.m.Y" }}</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-blue-600 font-bold">{{ order.total_price }} ₽</p>
+                                    <span class="text-xs text-gray-500">{{ order.status }}</span>
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-gray-500 italic">У вас пока нет заказов.</p>
+                    {% endif %}
+                </div>
+                {% if profile.business %}
+                <button onclick="document.getElementById('addModal').classList.remove('hidden')"
+                        class="left bottom-6 right-6 bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-full shadow-lg text-2xl w-16 h-16 flex items-center justify-center">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+<!-- <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Xarita yaratish
+        var map = L.map('map').setView([41.3111, 69.2797], 13); // Toshkent koordinatalari
+
+        // OpenStreetMap layerini ulash
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        var marker;
+
+        // Xarita bosilganda marker qo'yish va manzilni olish
+        map.on('click', function (e) {
+            if (marker) {
+                map.removeLayer(marker);
+            }
+            marker = L.marker(e.latlng).addTo(map);
+
+            document.getElementById('address').value = e.latlng.lat + ", " + e.latlng.lng;
+        });
+    });
+</script> -->
+<script>
+    document.getElementById('change_add').addEventListener('click', ()=> {
+        let a = document.getElementById('address_form');
+        a.classList.toggle('hidden');
+    });
+</script>
+
+{% endblock %}

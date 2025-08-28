@@ -1,0 +1,41 @@
+{% extends 'index.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto p-6 bg-white shadow-lg rounded-lg mt-6">
+    <!-- Картинка товара -->
+    <div class="flex flex-col md:flex-row">
+        <div class="w-full md:w-1/2">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rounded-lg shadow-md">
+        </div>
+
+        <!-- Информация о товаре -->
+        <div class="w-full md:w-1/2 md:pl-6 mt-4 md:mt-0">
+            <h1 class="text-3xl font-bold mb-2">{{ product.name }}</h1>
+            <p class="text-xl text-green-600 font-semibold mb-4">{{ product.price }} сум</p>
+            <p class="mb-6">{{ product.description }}</p>
+
+            <!-- Дополнительные характеристики -->
+            {% if product.category == 'phone' and product.phone %}
+                <h3 class="text-lg font-semibold mt-4 mb-2">Характеристики телефона:</h3>
+                <ul class="list-disc pl-5">
+                    <li><strong>RAM:</strong> {{ product.phone.ram }}</li>
+                    <li><strong>Память:</strong> {{ product.phone.storage }}</li>
+                    <li><strong>ОС:</strong> {{ product.phone.os }}</li>
+                </ul>
+            {% elif product.category == 'accessory' and product.accessory %}
+                <h3 class="text-lg font-semibold mt-4 mb-2">Характеристики аксессуара:</h3>
+                <ul class="list-disc pl-5">
+                    <li><strong>Материал:</strong> {{ product.accessory.material }}</li>
+                    <li><strong>Совместимость:</strong> {{ product.accessory.compatible_with }}</li>
+                </ul>
+            {% endif %}
+
+            <!-- Кнопка купить -->
+            <a href="{% url 'add_product_to_cart' product.id %}"
+               class="mt-6 inline-block bg-blue-600 text-white px-6 py-2 rounded-lg shadow hover:bg-blue-700 transition">
+               Добавить в корзину
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
